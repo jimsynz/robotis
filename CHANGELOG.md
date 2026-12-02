@@ -10,6 +10,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Fixed
 
 - `start_link/1` returns `{:error, reason}` when the serial port can't be opened, instead of crashing with a `MatchError` in `init/1`
+- Stopping a `Robotis` process (e.g. with `GenServer.stop/1`) now stops its `Circuits.UART` process too, closing the serial port so it can be opened again
 
 ## [0.2.0] - 2025-12-24
 

@@ -229,4 +229,9 @@ defmodule Robotis do
     :ok = Comm.sync_write(state.connect, address, length, params)
     {:noreply, state}
   end
+
+  # Circuits.UART doesn't trap exits, so a `:normal` stop wouldn't reach it
+  # through the link and it would keep the serial port open.
+  @impl true
+  def terminate(_reason, state), do: Comm.close(state.connect)
 end

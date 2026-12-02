@@ -34,6 +34,8 @@ Robotis.read(pid, 1, :present_position) # => {:ok, 14.58984375}
 
 ```
 
+Stopping the process (e.g. with `GenServer.stop/1`) closes the serial port, so it can be opened again.
+
 ## Control Tables
 
 This library uses control tables to define the registers available on different Dynamixel models.

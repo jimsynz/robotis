@@ -29,6 +29,9 @@ defmodule Robotis.Comm do
     end
   end
 
+  @spec close(Robotis.connect()) :: :ok
+  def close(connect), do: Circuits.UART.stop(connect.uart)
+
   @spec ping(Robotis.connect()) :: list(result())
   def ping(connect) do
     :ok = build_message(0x01, 0xFE) |> send_uart(connect)

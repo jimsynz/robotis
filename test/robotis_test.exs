@@ -13,6 +13,24 @@ defmodule RobotisTest do
              )
   end
 
+  test "should stop the UART when stopped" do
+    Replay.replay_uart([])
+    test = self()
+
+    Mimic.expect(Circuits.UART, :stop, fn uart ->
+      send(test, {:uart_stopped, uart})
+      :ok
+    end)
+
+    {:ok, pid} =
+      Robotis.start_link(uart_port: "mock", control_table: Robotis.ControlTable.XL330)
+
+    %{connect: %{uart: uart}} = :sys.get_state(pid)
+    :ok = GenServer.stop(pid)
+
+    assert_received {:uart_stopped, ^uart}
+  end
+
   test "pings a device" do
     replay =
       Replay.replay_uart([
