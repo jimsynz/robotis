@@ -34,6 +34,8 @@ Robotis.read(pid, 1, :present_position) # => {:ok, 14.58984375}
 
 ```
 
+`Robotis.start/1` takes the same options as `Robotis.start_link/1`, but doesn't link the process to the caller.
+
 Stopping the process (e.g. with `GenServer.stop/1`) closes the serial port, so it can be opened again.
 
 ## Control Tables

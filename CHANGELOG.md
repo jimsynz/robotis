@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- `start/1` - Start a `Robotis` process without linking it to the caller
+
 ### Fixed
 
 - `start_link/1` returns `{:error, reason}` when the serial port can't be opened, instead of crashing with a `MatchError` in `init/1`

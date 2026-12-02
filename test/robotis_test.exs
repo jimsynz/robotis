@@ -13,6 +13,25 @@ defmodule RobotisTest do
              )
   end
 
+  test "should start without linking to the caller" do
+    Replay.replay_uart([])
+    Mimic.stub(Circuits.UART, :stop, fn _ -> :ok end)
+
+    {:ok, pid} = Robotis.start(uart_port: "mock", control_table: Robotis.ControlTable.XL330)
+
+    {:links, links} = Process.info(self(), :links)
+    refute pid in links
+    :ok = GenServer.stop(pid)
+  end
+
+  test "should return an error from start when the port can't be opened" do
+    assert {:error, :enoent} =
+             Robotis.start(
+               uart_port: "robotis_test_missing_port",
+               control_table: Robotis.ControlTable.XL330
+             )
+  end
+
   test "should stop the UART when stopped" do
     Replay.replay_uart([])
     test = self()

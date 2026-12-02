@@ -88,6 +88,20 @@ defmodule Robotis do
   def fast_sync_read(pid, servos, param),
     do: GenServer.call(pid, {:fast_sync_read, servos, param})
 
+  @doc """
+  Start a `Robotis` process without linking it to the caller.
+
+  Takes the same options as `start_link/1`.
+  """
+  @spec start(keyword()) :: GenServer.on_start()
+  def start(opts \\ []) do
+    GenServer.start(
+      __MODULE__,
+      Keyword.take(opts, @options),
+      Keyword.drop(opts, @options)
+    )
+  end
+
   @spec start_link(keyword()) :: GenServer.on_start()
   def start_link(opts \\ []) do
     GenServer.start_link(
