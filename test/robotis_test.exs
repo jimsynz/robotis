@@ -63,8 +63,7 @@ defmodule RobotisTest do
       :ok
     end)
 
-    {:ok, pid} =
-      Robotis.start_link(uart_port: "mock", control_table: Robotis.ControlTable.XL330)
+    {:ok, pid} = Robotis.start_link(uart_port: "mock", control_table: Robotis.ControlTable.XL330)
 
     %{connect: %{uart: uart}} = :sys.get_state(pid)
     :ok = GenServer.stop(pid)
