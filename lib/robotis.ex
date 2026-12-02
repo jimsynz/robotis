@@ -1,12 +1,18 @@
 defmodule Robotis do
   @moduledoc """
   Driver for interfacing with Robotis Dynamixel servos.
+
+  The functions that wait for a reply (`ping/3`, `read/4`, `read_raw/4`,
+  `fast_sync_read/4`, and `write/6` and `write_raw/6` when `await_status` is
+  `true`) take an optional `timeout` in milliseconds, which defaults to 5000.
+  As with `GenServer.call/3`, the caller exits if there's no reply in time.
   """
   use GenServer
 
   require Logger
   alias Robotis.{Comm, ControlTable, Ping}
 
+  @default_timeout 5_000
   @options ~w(uart_port baud control_table)a
 
   @type connect() :: %{uart: pid()}
@@ -33,42 +39,47 @@ defmodule Robotis do
   @spec ping(server()) :: [ping_result()]
   def ping(pid), do: GenServer.call(pid, :ping)
 
-  @spec ping(server(), servo_id()) :: ping_result()
-  def ping(pid, servo), do: GenServer.call(pid, {:ping, servo})
+  @spec ping(server(), servo_id(), timeout()) :: ping_result()
+  def ping(pid, servo, timeout \\ @default_timeout),
+    do: GenServer.call(pid, {:ping, servo}, timeout)
 
-  @spec read(server(), servo_id(), param()) :: {:ok, any()} | {:error, any()}
-  def read(pid, servo, param), do: GenServer.call(pid, {:read, servo, param})
+  @spec read(server(), servo_id(), param(), timeout()) :: {:ok, any()} | {:error, any()}
+  def read(pid, servo, param, timeout \\ @default_timeout),
+    do: GenServer.call(pid, {:read, servo, param}, timeout)
 
   @doc """
   Read a parameter from a servo without applying unit conversion.
 
   Returns the raw integer value from the servo's control table.
   """
-  @spec read_raw(server(), servo_id(), param()) :: {:ok, integer()} | {:error, any()}
-  def read_raw(pid, servo, param), do: GenServer.call(pid, {:read_raw, servo, param})
+  @spec read_raw(server(), servo_id(), param(), timeout()) :: {:ok, integer()} | {:error, any()}
+  def read_raw(pid, servo, param, timeout \\ @default_timeout),
+    do: GenServer.call(pid, {:read_raw, servo, param}, timeout)
 
-  @spec write(server(), servo_id(), param(), any(), boolean()) :: :ok | {:error, any()}
-  def write(pid, servo, param, value, await_status \\ false)
+  @spec write(server(), servo_id(), param(), any(), boolean(), timeout()) ::
+          :ok | {:error, any()}
+  def write(pid, servo, param, value, await_status \\ false, timeout \\ @default_timeout)
 
-  def write(pid, servo, param, value, false),
+  def write(pid, servo, param, value, false, _timeout),
     do: GenServer.cast(pid, {:write, servo, param, value})
 
-  def write(pid, servo, param, value, true),
-    do: GenServer.call(pid, {:write, servo, param, value})
+  def write(pid, servo, param, value, true, timeout),
+    do: GenServer.call(pid, {:write, servo, param, value}, timeout)
 
   @doc """
   Write a raw integer value to a servo parameter without applying unit conversion.
 
   The value is written directly to the control table register.
   """
-  @spec write_raw(server(), servo_id(), param(), integer(), boolean()) :: :ok | {:error, any()}
-  def write_raw(pid, servo, param, value, await_status \\ false)
+  @spec write_raw(server(), servo_id(), param(), integer(), boolean(), timeout()) ::
+          :ok | {:error, any()}
+  def write_raw(pid, servo, param, value, await_status \\ false, timeout \\ @default_timeout)
 
-  def write_raw(pid, servo, param, value, false),
+  def write_raw(pid, servo, param, value, false, _timeout),
     do: GenServer.cast(pid, {:write_raw, servo, param, value})
 
-  def write_raw(pid, servo, param, value, true),
-    do: GenServer.call(pid, {:write_raw, servo, param, value})
+  def write_raw(pid, servo, param, value, true, timeout),
+    do: GenServer.call(pid, {:write_raw, servo, param, value}, timeout)
 
   @spec factory_reset(server(), servo_id()) :: :ok | {:error, any()}
   def factory_reset(pid, servo), do: GenServer.cast(pid, {:factory_reset, servo})
@@ -83,10 +94,10 @@ defmodule Robotis do
   def sync_write(pid, param, servos_and_values),
     do: GenServer.cast(pid, {:sync_write, param, servos_and_values})
 
-  @spec fast_sync_read(server(), [servo_id()], param()) ::
+  @spec fast_sync_read(server(), [servo_id()], param(), timeout()) ::
           list({servo_id(), {:ok, any()} | {:error, any()}})
-  def fast_sync_read(pid, servos, param),
-    do: GenServer.call(pid, {:fast_sync_read, servos, param})
+  def fast_sync_read(pid, servos, param, timeout \\ @default_timeout),
+    do: GenServer.call(pid, {:fast_sync_read, servos, param}, timeout)
 
   @doc """
   Start a `Robotis` process without linking it to the caller.

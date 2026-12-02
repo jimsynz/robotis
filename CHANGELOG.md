@@ -10,6 +10,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Added
 
 - `start/1` - Start a `Robotis` process without linking it to the caller
+- Optional `timeout` argument for `ping/3`, `read/4`, `read_raw/4`, `fast_sync_read/4`, and `write/6` and `write_raw/6` when awaiting status (defaults to 5000ms, as before)
 
 ### Fixed
 

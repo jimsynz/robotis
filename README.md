@@ -82,3 +82,13 @@ is issued, it's possible the status message and the new command will conflict an
 :ok = Robotis.write(pid, 1, :goal_position, 180)
 :ok = Robotis.read(pid, 1, :present_position)
 ```
+
+## Timeouts
+
+The functions that wait for a reply take an optional timeout in milliseconds as their last argument. It defaults to 5000, and
+as with `GenServer.call/3`, the caller exits if there's no reply in time.
+
+```elixir
+Robotis.read(pid, 1, :present_position, 500)
+:ok = Robotis.write(pid, 1, :torque_enable, false, true, 500)
+```

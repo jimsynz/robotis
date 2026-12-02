@@ -32,6 +32,28 @@ defmodule RobotisTest do
              )
   end
 
+  test "should exit when a call isn't answered within the given timeout" do
+    Replay.replay_uart([])
+
+    pid =
+      start_supervised!({Robotis, uart_port: "mock", control_table: Robotis.ControlTable.XL330})
+
+    :ok = :sys.suspend(pid)
+
+    calls = [
+      fn -> Robotis.ping(pid, 1, 0) end,
+      fn -> Robotis.read(pid, 1, :present_position, 0) end,
+      fn -> Robotis.read_raw(pid, 1, :present_position, 0) end,
+      fn -> Robotis.write(pid, 1, :torque_enable, false, true, 0) end,
+      fn -> Robotis.write_raw(pid, 1, :torque_enable, 0, true, 0) end,
+      fn -> Robotis.fast_sync_read(pid, [1, 2], :present_position, 0) end
+    ]
+
+    for call <- calls do
+      assert {:timeout, {GenServer, :call, _}} = catch_exit(call.())
+    end
+  end
+
   test "should stop the UART when stopped" do
     Replay.replay_uart([])
     test = self()
