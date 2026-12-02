@@ -102,9 +102,11 @@ defmodule Robotis do
     port = Keyword.fetch!(opts, :uart_port)
     baud = Keyword.get(opts, :baud, 57_600)
     control_table = Keyword.fetch!(opts, :control_table)
-    {:ok, connect} = Comm.open(port, baud)
 
-    {:ok, %{connect: connect, control_table: control_table}}
+    case Comm.open(port, baud) do
+      {:ok, connect} -> {:ok, %{connect: connect, control_table: control_table}}
+      {:error, reason} -> {:stop, reason}
+    end
   end
 
   @impl true

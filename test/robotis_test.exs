@@ -3,6 +3,16 @@ defmodule RobotisTest do
 
   doctest Robotis
 
+  test "should return an error from start_link when the port can't be opened" do
+    Process.flag(:trap_exit, true)
+
+    assert {:error, :enoent} =
+             Robotis.start_link(
+               uart_port: "robotis_test_missing_port",
+               control_table: Robotis.ControlTable.XL330
+             )
+  end
+
   test "pings a device" do
     replay =
       Replay.replay_uart([
