@@ -1,7 +1,6 @@
 defmodule Robotis.Comm do
   @moduledoc false
 
-  require Logger
   import Bitwise
   alias Robotis.Comm.CRC
   alias Robotis.Utils
@@ -175,7 +174,7 @@ defmodule Robotis.Comm do
     length = l0 + (l1 <<< 8)
 
     if byte_size(payload) >= length do
-      <<packet::binary-size(7 + length)>> <> leftover = data
+      {packet, leftover} = :erlang.split_binary(data, 7 + length)
       {:complete, packet, leftover}
     else
       :incomplete
@@ -205,10 +204,11 @@ defmodule Robotis.Comm do
 
   defp do_decode_fast_sync_read_response(data, length) do
     case data do
-      <<error, id, value::binary-size(length), _crc::binary-size(2)>> <> rest ->
+      <<error, id, rest::binary>> when byte_size(rest) >= length + 2 ->
+        {value, <<_crc::binary-size(2), rest::binary>>} = :erlang.split_binary(rest, length)
         [{decode_error(error), id, value} | do_decode_fast_sync_read_response(rest, length)]
 
-      <<error, id, value::binary-size(length)>> ->
+      <<error, id, value::binary>> when byte_size(value) == length ->
         [{decode_error(error), id, value}]
 
       _ ->

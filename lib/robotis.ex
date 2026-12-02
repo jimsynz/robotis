@@ -9,7 +9,6 @@ defmodule Robotis do
   """
   use GenServer
 
-  require Logger
   alias Robotis.{Comm, ControlTable, Ping}
 
   @default_timeout 5_000
